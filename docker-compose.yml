@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: olist
+      # Usuario propio de la aplicacion (permisos solo sobre la base olist)
+      MYSQL_USER: olist_app
+      MYSQL_PASSWORD: olist_app_pass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build: ./app
+    environment:
+      DB_HOST: db
+      DB_USER: olist_app
+      DB_PASSWORD: olist_app_pass
+      DB_NAME: olist
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

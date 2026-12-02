@@ -1,0 +1,4 @@
+# Dataset original (muy pesado, se descarga de Kaggle)
+*.csv
+__pycache__/
+.env
